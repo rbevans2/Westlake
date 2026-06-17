@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Westlake Business Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Westlake Business Manager</h1>
+      <p>Invoices • Estimates • Customers • Payments • Year-End Reports</p>
+    </div>
+    <div class="top-actions">
+      <button id="backupBtn">Export Backup</button>
+      <label class="file-btn">Import Backup<input id="restoreInput" type="file" accept="application/json"></label>
+      <button id="printBtn">Print</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Main sections">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="customers">Customers</button>
+    <button class="tab" data-tab="estimate">New Estimate</button>
+    <button class="tab" data-tab="invoice">New Invoice</button>
+    <button class="tab" data-tab="records">Records</button>
+    <button class="tab" data-tab="payments">Payments</button>
+    <button class="tab" data-tab="reports">Reports</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="panel active-panel">
+      <div class="grid cards">
+        <article class="card"><span>Total Paid This Year</span><strong id="dashPaid">$0.00</strong></article>
+        <article class="card"><span>Total Billed This Year</span><strong id="dashBilled">$0.00</strong></article>
+        <article class="card"><span>Outstanding</span><strong id="dashOutstanding">$0.00</strong></article>
+        <article class="card"><span>Customers</span><strong id="dashCustomers">0</strong></article>
+      </div>
+      <div class="two-col">
+        <section class="box">
+          <h2>Quick Actions</h2>
+          <button data-go="estimate">Create Estimate</button>
+          <button data-go="invoice">Create Invoice</button>
+          <button data-go="customers">Add Customer</button>
+          <button data-go="reports">View Year-End Reports</button>
+        </section>
+        <section class="box">
+          <h2>Recent Records</h2>
+          <div id="recentRecords" class="list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="customers" class="panel">
+      <div class="section-head"><h2>Customers</h2><button id="newCustomerBtn">New Customer</button></div>
+      <form id="customerForm" class="box form-grid">
+        <input type="hidden" id="customerId">
+        <label>Name<input id="customerName" required></label>
+        <label>Phone<input id="customerPhone" type="tel"></label>
+        <label>Email<input id="customerEmail" type="email"></label>
+        <label>Address<input id="customerAddress"></label>
+        <label class="wide">Notes<textarea id="customerNotes"></textarea></label>
+        <label class="check wide"><input id="customerMarketing" type="checkbox"> Customer consents to promotional emails</label>
+        <div class="wide actions"><button type="submit">Save Customer</button><button type="button" id="clearCustomerBtn">Clear</button></div>
+      </form>
+      <input id="customerSearch" class="search" placeholder="Search customers...">
+      <div id="customerList" class="list"></div>
+    </section>
+
+    <section id="estimate" class="panel">
+      <div class="section-head"><h2>New Estimate</h2><button id="clearEstimateBtn">Clear Estimate</button></div>
+      <form id="estimateForm" class="box record-form"></form>
+    </section>
+
+    <section id="invoice" class="panel">
+      <div class="section-head"><h2>New Invoice</h2><button id="clearInvoiceBtn">Clear Invoice</button></div>
+      <form id="invoiceForm" class="box record-form"></form>
+    </section>
+
+    <section id="records" class="panel">
+      <div class="section-head"><h2>Estimates & Invoices</h2></div>
+      <div class="filters box">
+        <select id="recordTypeFilter"><option value="all">All Types</option><option value="estimate">Estimates</option><option value="invoice">Invoices</option></select>
+        <select id="recordStatusFilter"><option value="all">All Statuses</option><option>Draft</option><option>Sent</option><option>Approved</option><option>Converted</option><option>Paid</option><option>Partial</option><option>Overdue</option><option>Voided</option></select>
+        <input id="recordSearch" placeholder="Search records...">
+      </div>
+      <div id="recordList" class="list"></div>
+    </section>
+
+    <section id="payments" class="panel">
+      <div class="section-head"><h2>Record Payment</h2></div>
+      <form id="paymentForm" class="box form-grid">
+        <label>Invoice<select id="paymentInvoice" required></select></label>
+        <label>Date<input id="paymentDate" type="date" required></label>
+        <label>Amount<input id="paymentAmount" type="number" min="0" step="0.01" required></label>
+        <label>Method<select id="paymentMethod"><option>Cash</option><option>Check</option><option>Venmo</option><option>Credit Card</option><option>ACH</option><option>Other</option></select></label>
+        <label class="wide">Notes<input id="paymentNotes"></label>
+        <div class="wide actions"><button type="submit">Save Payment</button></div>
+      </form>
+      <h3>Payment History</h3>
+      <div id="paymentList" class="list"></div>
+    </section>
+
+    <section id="reports" class="panel">
+      <div class="section-head"><h2>Reports & Year-End Archive</h2><button id="archiveYearBtn">Close Year & Create Archive</button></div>
+      <div class="box filters">
+        <label>Year<select id="reportYear"></select></label>
+        <button id="exportCsvBtn">Export CSV</button>
+        <button id="exportMarketingBtn">Export Marketing Emails</button>
+      </div>
+      <div class="grid cards">
+        <article class="card"><span>Billed</span><strong id="repBilled">$0.00</strong></article>
+        <article class="card"><span>Paid</span><strong id="repPaid">$0.00</strong></article>
+        <article class="card"><span>Outstanding</span><strong id="repOutstanding">$0.00</strong></article>
+        <article class="card"><span>Sales Tax</span><strong id="repTax">$0.00</strong></article>
+      </div>
+      <div class="two-col">
+        <section class="box"><h3>Payment Methods</h3><div id="methodReport"></div></section>
+        <section class="box"><h3>Year Archives</h3><div id="archiveList" class="list"></div></section>
+      </div>
+    </section>
+
+    <section id="settings" class="panel">
+      <div class="section-head"><h2>Business Settings</h2></div>
+      <form id="settingsForm" class="box form-grid">
+        <label>Business Name<input id="bizName"></label>
+        <label>Phone<input id="bizPhone"></label>
+        <label>Email<input id="bizEmail"></label>
+        <label>Address<input id="bizAddress"></label>
+        <label>Default Tax %<input id="taxRate" type="number" min="0" step="0.001"></label>
+        <label>Default Due Days<input id="dueDays" type="number" min="0" step="1"></label>
+        <div class="wide actions"><button type="submit">Save Settings</button><button type="button" id="resetDemoBtn">Clear All Data</button></div>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="previewDialog">
+    <div id="previewContent"></div>
+    <div class="actions"><button id="closePreviewBtn">Close</button><button id="printPreviewBtn">Print This</button></div>
+  </dialog>
+
+  <template id="recordFormTemplate">
+    <input type="hidden" class="record-id">
+    <div class="form-grid">
+      <label>Customer<select class="record-customer" required></select></label>
+      <label>Job Date<input class="record-job-date" type="date" required></label>
+      <label>Issue Date<input class="record-issue-date" type="date" required></label>
+      <label>Due Date<input class="record-due-date" type="date"></label>
+      <label>Status<select class="record-status"></select></label>
+      <label>Service Category<select class="record-category"><option>Tree Removal</option><option>Tree Trimming</option><option>Stump Grinding</option><option>Storm Cleanup</option><option>Lawn Mowing</option><option>Mulching</option><option>Other</option></select></label>
+      <label class="wide">Job Address<input class="record-address"></label>
+      <label class="wide">Notes<textarea class="record-notes"></textarea></label>
+    </div>
+    <h3>Line Items</h3>
+    <div class="line-items"></div>
+    <button type="button" class="add-line">Add Line Item</button>
+    <div class="totals">
+      <label>Tax %<input class="record-tax" type="number" min="0" step="0.001"></label>
+      <p>Subtotal: <strong class="subtotal">$0.00</strong></p>
+      <p>Tax: <strong class="tax-total">$0.00</strong></p>
+      <p>Total: <strong class="grand-total">$0.00</strong></p>
+    </div>
+    <div class="actions">
+      <button type="submit" class="save-record">Save</button>
+      <button type="button" class="preview-record">Preview</button>
+      <button type="button" class="convert-record">Convert to Invoice</button>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
